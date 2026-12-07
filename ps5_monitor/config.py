@@ -125,6 +125,8 @@ class MonitorConfig:
     hit_cooldown_minutes: int = 15
     discord_hit_mention: str = "@everyone"
     enabled_models: tuple[str, ...] = DEFAULT_ENABLED_MODELS
+    enabled_shops: tuple[str, ...] = ()
+    monitor_source_label: str = ""
     max_prices_cents: dict[str, int] = field(default_factory=dict)
     max_price_override_cents: int | None = None
     state_path: Path = Path("data/monitor_state.json")
@@ -251,6 +253,11 @@ def load_config(
         m.strip().lower() for m in models_raw.split(",") if m.strip()
     ) or DEFAULT_ENABLED_MODELS
 
+    shops_raw = get_val("ENABLED_SHOPS", "").strip()
+    enabled_shops = tuple(
+        s.strip().lower() for s in shops_raw.split(",") if s.strip()
+    )
+
     max_prices_cents: dict[str, int] = {}
     for model_key, default_eur in DEFAULT_MAX_PRICES_EUR.items():
         env_key = f"MAX_PRICE_{model_key.upper()}_EUR"
@@ -304,6 +311,8 @@ def load_config(
         ),
         discord_hit_mention=get_val("DISCORD_HIT_MENTION", "@everyone").strip(),
         enabled_models=enabled_models,
+        enabled_shops=enabled_shops,
+        monitor_source_label=get_val("MONITOR_SOURCE_LABEL", "").strip(),
         max_prices_cents=max_prices_cents,
         max_price_override_cents=max_price_override_cents,
         state_path=resolved_state,
@@ -312,6 +321,10 @@ def load_config(
 
     targets = load_shops(resolved_shops) if resolved_shops.exists() else []
     active_targets = [
-        t for t in targets if t.enabled and t.model.lower() in config.enabled_models
+        t
+        for t in targets
+        if t.enabled
+        and t.model.lower() in config.enabled_models
+        and (not config.enabled_shops or t.shop.lower() in config.enabled_shops)
     ]
     return config, active_targets

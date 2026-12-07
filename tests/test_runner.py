@@ -161,9 +161,55 @@ def test_model_filtering_and_refurbished_limit_via_load_config(tmp_path: Path, m
         encoding="utf-8",
     )
     monkeypatch.delenv("ENABLED_MODELS", raising=False)
+    monkeypatch.delenv("ENABLED_SHOPS", raising=False)
     monkeypatch.delenv("MAX_PRICE_PRO_EUR", raising=False)
     monkeypatch.delenv("MAX_PRICE_REFURBISHED_EUR", raising=False)
     cfg, targets = load_config(env_path=env_file, shops_path=shops_file)
     assert [t.id for t in targets] == ["b", "c"]
     assert cfg.max_price_for_model("pro") == 105000
     assert cfg.max_price_for_model("refurbished") == 90000
+
+
+def test_enabled_shops_filter_and_source_label(tmp_path: Path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "ENABLED_SHOPS=MediaMarkt,Saturn,Euronics\nMONITOR_SOURCE_LABEL=PC Heim-WLAN\n",
+        encoding="utf-8",
+    )
+    shops_file = tmp_path / "shops.json"
+    shops_file.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "mm",
+                    "shop": "MediaMarkt",
+                    "domain": "mediamarkt.de",
+                    "name": "Slim",
+                    "model": "slim_disc",
+                    "url": "https://mediamarkt.de/1",
+                },
+                {
+                    "id": "alt",
+                    "shop": "Alternate",
+                    "domain": "alternate.de",
+                    "name": "Pro",
+                    "model": "pro",
+                    "url": "https://alternate.de/2",
+                },
+                {
+                    "id": "eur",
+                    "shop": "Euronics",
+                    "domain": "euronics.de",
+                    "name": "Slim",
+                    "model": "slim_disc",
+                    "url": "https://euronics.de/3",
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("ENABLED_SHOPS", raising=False)
+    monkeypatch.delenv("MONITOR_SOURCE_LABEL", raising=False)
+    cfg, targets = load_config(env_path=env_file, shops_path=shops_file)
+    assert [t.id for t in targets] == ["mm", "eur"]
+    assert cfg.monitor_source_label == "PC Heim-WLAN"

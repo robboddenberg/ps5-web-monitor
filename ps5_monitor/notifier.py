@@ -242,14 +242,19 @@ class DiscordNotifier:
         error_items = summary.blocked_or_errors
         err_count = len(error_items)
 
+        source_prefix = (
+            f"PS5 Monitor ({self.config.monitor_source_label})"
+            if self.config.monitor_source_label
+            else "PS5 Monitor"
+        )
         if hits_count > 0:
-            title = f"PS5 Monitor: {hits_count} HIT(S) GEFUNDEN (sofort in #ps5-alarm schauen!)"
+            title = f"{source_prefix}: {hits_count} HIT(S) GEFUNDEN (sofort in #ps5-alarm schauen!)"
             color = _COLOR_HIT
         elif err_count > 0:
-            title = "PS5 Monitor: Noch kein Hit gefunden (mit Website-Hinweisen)"
+            title = f"{source_prefix}: Noch kein Hit gefunden (mit Website-Hinweisen)"
             color = _COLOR_WARN
         else:
-            title = "PS5 Monitor: Noch kein Hit gefunden"
+            title = f"{source_prefix}: Noch kein Hit gefunden"
             color = _COLOR_NO_HIT
 
         desc_lines = [
