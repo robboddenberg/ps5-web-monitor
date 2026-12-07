@@ -2,7 +2,7 @@ name: PS5 Stock Monitor
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       test_alerts:
@@ -30,7 +30,7 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       NO_HIT_DISCORD_MODE: edit
-      CHECK_INTERVAL_SECONDS: "300"
+      CHECK_INTERVAL_SECONDS: "600"
       DOMAIN_MIN_DELAY_SECONDS: "5.0"
       HIT_COOLDOWN_MINUTES: "15"
       DISCORD_HIT_MENTION: "@everyone"
