@@ -3,7 +3,13 @@ name: PS5 Stock Monitor
 on:
   schedule:
     - cron: "*/5 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_alerts:
+        description: "Testnachricht an Discord und Telegram senden (ohne Shop-Pruefung)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -56,7 +62,12 @@ jobs:
           restore-keys: |
             ps5-state-
 
+      - name: Testnachricht senden (wenn manuell gewaehlt)
+        if: ${{ inputs.test_alerts == true }}
+        run: python -m ps5_monitor --test-alerts
+
       - name: PS5-Shops einmalig pruefen
+        if: ${{ inputs.test_alerts != true }}
         run: python -m ps5_monitor --once
 
       - name: Monitor-Zustand sichern

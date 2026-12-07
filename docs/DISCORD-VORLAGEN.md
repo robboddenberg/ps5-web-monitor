@@ -1,6 +1,33 @@
 # Discord-Textvorlagen fuer den PS5 Web-Monitor
 
-Hier findest du fertig formatierte Textbloecke fuer deinen Discord-Server. Jeder Block passt in eine einzelne Discord-Nachricht (unter 2.000 Zeichen, bei `#monitor-infos` sauber in 3 Nachrichten aufgeteilt) und nutzt reines Discord-Markdown. Du kannst den Inhalt jedes Codeblocks direkt kopieren und in den passenden Kanal einfuegen.
+Hier findest du fertig formatierte Textbloecke fuer deinen Discord-Server (und ganz oben eine kurze Nachricht fuer deinen Vater, falls er die Alarme direkt ueber **Telegram** ohne Discord bekommt). Jeder Block passt in eine einzelne Discord-Nachricht (unter 2.000 Zeichen, bei `#monitor-infos` sauber in 3 Nachrichten aufgeteilt) und nutzt reines Discord-Markdown. Du kannst den Inhalt jedes Codeblocks direkt kopieren und einfuegen.
+
+---
+
+## Block 0: Kurze Nachricht direkt zum Weiterleiten an deinen Vater (fuer Telegram / WhatsApp)
+
+```markdown
+Hallo Papa,
+
+ich habe fuer uns einen kostenlosen PS5-Monitor eingerichtet, der ab jetzt rund um die Uhr alle 5 Minuten automatisch 24 Angebote bei 9 deutschen Online-Shops prueft (MediaMarkt, Saturn, PlayStation Direct inkl. zertifizierter Refurbished-Geraete, Alternate, Coolblue, Euronics, Voelkner, Coolshop und SpieleGrotte).
+
+Du musst nichts weiter tun und kein PC muss laufen. Du bekommst auf Telegram **nur dann** eine Nachricht, wenn wirklich eine PS5 zu einem fairen Preis bestellbar ist (ueberteuerte Mondpreise werden automatisch herausgefiltert):
+- PS5 Slim Digital: bis 650 EUR
+- PS5 Slim mit Laufwerk: bis 750 EUR
+- PS5 Bundles: bis 850 EUR
+- PS5 Certified Refurbished (von Sony mit 12 Monaten Garantie): bis 900 EUR
+- PS5 Pro: bis 1.050 EUR
+
+Einmalige Vorbereitung fuer dich (dauert 2 Minuten):
+1. Oeffne in Telegram unseren neuen Bot (ich schicke dir gleich den Namen/Link) und tippe dort einmal auf "Start".
+2. Suche in Telegram kurz nach @userinfobot, tippe auf "Start" und schick mir die Zahl hinter "Id:". Dann verknuepfe ich dich direkt mit dem Alarm.
+3. Lege am besten schon mal ein Konto bei PlayStation Direct (PSN), MediaMarkt/Saturn und Alternate an und halte PayPal oder deine Kreditkarte plus Bank-TAN-App griffbereit, damit es bei einem Treffer schnell geht.
+
+Wenn eine Nachricht kommt:
+1. Direkt auf den Link "HIER DIREKT ZUM SHOP" tippen.
+2. Kurz pruefen, dass Preis und bekannter Shop als Verkaeufer stimmen.
+3. Sofort mit PayPal oder Kreditkarte bestellen (Warenkorb reserviert noch nicht!).
+```
 
 ---
 
