@@ -328,5 +328,59 @@
       "instock"
     ],
     "enabled": true
+  },
+  {
+    "id": "rebuy_ps5_disc",
+    "shop": "Rebuy",
+    "domain": "rebuy.de",
+    "name": "PS5 825 GB Disc Edition (Refurbished, 36 Mon. Garantie)",
+    "model": "refurbished",
+    "url": "https://www.rebuy.de/i,11379917/playstation-5/sony-playstation-5-825-gb-disc-edition-inkl-dualsense-wireless-controller-wei",
+    "parser": "jsonld",
+    "product_id_hint": "11379917",
+    "enabled": true
+  },
+  {
+    "id": "rebuy_ps5_digital",
+    "shop": "Rebuy",
+    "domain": "rebuy.de",
+    "name": "PS5 825 GB Digital Edition (Refurbished, 36 Mon. Garantie)",
+    "model": "refurbished",
+    "url": "https://www.rebuy.de/i,11379918/playstation-5/sony-playstation-5-825-gb-digital-version-inkl-dualsense-wireless-controller-wei",
+    "parser": "jsonld",
+    "product_id_hint": "11379918",
+    "enabled": true
+  },
+  {
+    "id": "rebuy_slim_digital",
+    "shop": "Rebuy",
+    "domain": "rebuy.de",
+    "name": "PS5 Slim 825 GB Digital (Refurbished, 36 Mon. Garantie)",
+    "model": "refurbished",
+    "url": "https://www.rebuy.de/i,22234992/playstation-5/sony-playstation-5-slim-825gb-e-chassis-digital-version-inkl-dualsense-wireless-controller-wei",
+    "parser": "jsonld",
+    "product_id_hint": "22234992",
+    "enabled": true
+  },
+  {
+    "id": "rebuy_pro",
+    "shop": "Rebuy",
+    "domain": "rebuy.de",
+    "name": "PS5 Pro 2 TB (Refurbished, 36 Mon. Garantie)",
+    "model": "pro",
+    "url": "https://www.rebuy.de/i,15518800/playstation-5/sony-playstation-5-pro-2tb-digitale-version-inkl-dualsense-wireless-controller-wei",
+    "parser": "jsonld",
+    "product_id_hint": "15518800",
+    "enabled": true
+  },
+  {
+    "id": "asgoodasnew_slim_digital",
+    "shop": "asgoodasnew",
+    "domain": "asgoodasnew.de",
+    "name": "PS5 Slim 825 GB Digital (Refurbished, 30 Mon. Garantie)",
+    "model": "refurbished",
+    "url": "https://asgoodasnew.de/Sony-PlayStation-5-Slim-Digital-Edition-825GB.html",
+    "parser": "jsonld",
+    "enabled": true
   }
 ]

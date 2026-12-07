@@ -1,10 +1,10 @@
 # Session-State (`web-monitor`)
 
-**Letztes Update:** 2026-12-07 03:01 (CET)
-**Aktueller Status:** Phase 2 abgeschlossen + Telegram-Bot-Hit-Alarme (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) ergaenzt.
+**Letztes Update:** 2026-12-07 07:59 (CET)
+**Aktueller Status:** 29 Produktseiten ueber 11 Shops (inkl. Rebuy & asgoodasnew Refurbished), Telegram-Alarme, Dual-Discord-Kanaele und `cron-job.org` 5-Minuten-Dispatch aktiv.
 
 ## Was gebaut wurde
-- **24 Shop-Targets ueber 9 deutsche Haendler** in `shops.json`: MediaMarkt, Saturn, Alternate, Coolblue, PlayStation Direct DE (inklusive 3 Sony Certified Refurbished Konsolen), Voelkner, Euronics, Coolshop und SpieleGrotte.
+- **29 Shop-Targets ueber 11 deutsche Haendler** in `shops.json`: MediaMarkt, Saturn, Alternate, Coolblue, PlayStation Direct DE (inklusive 3 Sony Certified Refurbished Konsolen), Voelkner, Euronics, Coolshop, SpieleGrotte, Rebuy (4 Refurbished-Konsolen mit 36 Monaten Garantie) und asgoodasnew (30 Monate Garantie).
 - **Konfiguration & grosszuegige Preislimits** (`ps5_monitor/config.py`, `.env.example`):
   - `ENABLED_MODELS=slim_digital,slim_disc,pro,bundle,refurbished`
   - Limits: Digital <= 650 EUR, Disc <= 750 EUR, Bundle <= 850 EUR, Pro <= 1.050 EUR, Certified Refurbished <= 900 EUR.
