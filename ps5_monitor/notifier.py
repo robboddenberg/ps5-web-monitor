@@ -38,8 +38,29 @@ _SHORT_MODEL_LABELS = {
 }
 
 
+_SHOP_CHANNEL_HINTS = {
+    "MediaMarkt": "#shop-mediamarkt",
+    "Saturn": "#shop-saturn",
+    "Alternate": "#shop-alternate",
+    "Coolblue": "#shop-coolblue",
+    "PlayStation Direct": "#shop-ps-direct",
+    "Voelkner": "#shop-voelkner",
+    "Euronics": "#shop-euronics",
+    "Coolshop": "#shop-coolshop",
+    "SpieleGrotte": "#shop-spielegrotte",
+}
+
+
 def _model_label(model: str) -> str:
     return _MODEL_LABELS.get(model, model)
+
+
+def _format_german_timestamp(iso_ts: str) -> str:
+    """Formatiert ISO-Zeitstempel ruhig als deutsches Datum + Uhrzeit."""
+    dt = _parse_iso(iso_ts)
+    if dt is None:
+        return iso_ts
+    return dt.strftime("%d.%m.%Y um %H:%M:%S")
 
 
 def _parse_iso(ts: str | None) -> datetime | None:
@@ -94,38 +115,53 @@ class DiscordNotifier:
             if res.max_price_cents is not None
             else "kein Limit"
         )
+        shop_channel = _SHOP_CHANNEL_HINTS.get(res.target.shop, "#schnellkauf-tipps")
+        checked_pretty = _format_german_timestamp(res.checked_at)
         embed = {
-            "title": f"PS5 HIT GEFUNDEN: {res.target.shop}",
+            "title": f"JETZT KAUFEN: {res.target.name} ({price_str})",
             "description": (
-                f"**{res.target.name}** ist verfuegbar und liegt im Preislimit! "
-                f"Jetzt direkt ueber den Link bestellen."
+                "**Sofort hier klicken zum Bestellen:**\n"
+                f"### >>> [HIER DIREKT ZUM SHOP ({res.target.shop})]({res.target.url}) <<<\n\n"
+                f"Tipp: Direkt einloggen, mit PayPal oder Kreditkarte zahlen und kurz pruefen, "
+                f"dass **{res.target.shop}** selbst der Verkaeufer ist."
             ),
             "url": res.target.url,
             "color": _COLOR_HIT,
             "fields": [
-                {"name": "Shop", "value": res.target.shop, "inline": True},
+                {"name": "Shop", "value": f"**{res.target.shop}**", "inline": True},
+                {"name": "Preis", "value": f"**{price_str}**", "inline": True},
+                {"name": "Dein Limit", "value": limit_str, "inline": True},
                 {
                     "name": "Modell",
                     "value": _model_label(res.target.model),
                     "inline": True,
                 },
-                {"name": "Preis", "value": price_str, "inline": True},
-                {"name": "Preislimit", "value": limit_str, "inline": True},
                 {
-                    "name": "Status",
+                    "name": "Verfuegbarkeit",
                     "value": res.raw_availability or "Verfuegbar",
                     "inline": True,
                 },
-                {"name": "Direktlink", "value": f"[Zum Shop]({res.target.url})", "inline": True},
+                {
+                    "name": "Kauf-Anleitung",
+                    "value": f"Siehe {shop_channel}",
+                    "inline": True,
+                },
             ],
-            "footer": {"text": f"PS5 Monitor | Geprueft: {res.checked_at}"},
+            "footer": {"text": f"PS5 Monitor Alarm | Gefunden am {checked_pretty}"},
         }
+        mention_prefix = (
+            f"{self.config.discord_hit_mention} "
+            if self.config.discord_hit_mention
+            else ""
+        )
         payload: dict[str, Any] = {
             "username": "PS5 Monitor Alarm",
+            "content": (
+                f"{mention_prefix}**PS5 HIT bei {res.target.shop} ({price_str})!** "
+                f"Direkt kaufen: {res.target.url}"
+            ),
             "embeds": [embed],
         }
-        if self.config.discord_hit_mention:
-            payload["content"] = self.config.discord_hit_mention
         return payload
 
     def _build_limits_summary(self) -> str:
@@ -163,16 +199,19 @@ class DiscordNotifier:
                     StockStatus.UNKNOWN,
                 }
             )
+            badge = "[HIT]" if hits else ("[FEHLER]" if errs else "[OK]")
             parts: list[str] = []
             if hits:
-                parts.append(f"{hits} HIT")
+                parts.append(f"**{hits} HIT**")
             if oos:
                 parts.append(f"{oos} ausverkauft")
             if over:
                 parts.append(f"{over} ueber Budget")
             if errs:
                 parts.append(f"{errs} Fehler/Block")
-            lines.append(f"- **{shop_name}**: {', '.join(parts) if parts else 'k. A.'}")
+            lines.append(
+                f"{badge} **{shop_name}** ({len(items)}): {', '.join(parts) if parts else 'k. A.'}"
+            )
         return lines
 
     def _build_error_lines(self, summary: CycleSummary) -> list[str]:
@@ -187,9 +226,8 @@ class DiscordNotifier:
     def _build_status_payload(
         self, summary: CycleSummary, *, include_silent_flag: bool
     ) -> dict[str, Any]:
-        checked_time = summary.checked_at
-        if "T" in checked_time:
-            checked_time = checked_time.split("T", 1)[1][:8]
+        checked_pretty = _format_german_timestamp(summary.checked_at)
+        interval_min = max(1, round(self.config.check_interval_seconds / 60))
 
         total = len(summary.results)
         hits_count = len(summary.hits)
@@ -199,7 +237,7 @@ class DiscordNotifier:
         err_count = len(error_items)
 
         if hits_count > 0:
-            title = f"PS5 Monitor: {hits_count} HIT(S) GEFUNDEN (siehe Alarm-Kanal!)"
+            title = f"PS5 Monitor: {hits_count} HIT(S) GEFUNDEN (sofort in #ps5-alarm schauen!)"
             color = _COLOR_HIT
         elif err_count > 0:
             title = "PS5 Monitor: Noch kein Hit gefunden (mit Website-Hinweisen)"
@@ -209,15 +247,15 @@ class DiscordNotifier:
             color = _COLOR_NO_HIT
 
         desc_lines = [
-            f"Durchlauf **#{summary.cycle_number}** um **{checked_time}**: "
-            + (
-                f"**{hits_count} Treffer im Budget gefunden!**"
+            f"**Letzter Check:** {checked_pretty} (Durchlauf **#{summary.cycle_number}**)",
+            (
+                f"**Ergebnis:** **{hits_count} Treffer im Budget gefunden!** Alle Kauflinks stehen sofort in `#ps5-alarm`."
                 if hits_count > 0
-                else "**Noch kein Hit gefunden**."
+                else "**Ergebnis:** Noch kein Hit gefunden. Der Monitor laeuft stabil weiter."
             ),
             (
-                f"Geprueft: **{total}** | Hits: **{hits_count}** | Ausverkauft: **{oos_count}** | "
-                f"Ueber Budget: **{over_count}** | Fehler/Blockiert: **{err_count}**"
+                f"**Zahlen:** Geprueft **{total}** | Hits **{hits_count}** | Ausverkauft **{oos_count}** | "
+                f"Ueber Budget **{over_count}** | Fehler/Blockiert **{err_count}**"
             ),
         ]
 
@@ -234,6 +272,20 @@ class DiscordNotifier:
             },
         ]
 
+        if summary.hits:
+            hit_lines = [
+                f"- **{r.target.shop}** ({r.target.name}): **{format_cents_eur(r.price_cents)}** -> [Direkt kaufen]({r.target.url})"
+                for r in summary.hits
+            ]
+            fields.insert(
+                0,
+                {
+                    "name": "Aktuelle Treffer (Direktlinks)",
+                    "value": _truncate_lines(hit_lines),
+                    "inline": False,
+                },
+            )
+
         if summary.over_budget:
             over_lines = [
                 f"- **{r.target.shop}** ({r.target.name}): **{format_cents_eur(r.price_cents)}** "
@@ -242,7 +294,7 @@ class DiscordNotifier:
             ]
             fields.append(
                 {
-                    "name": "Ueber Budget (verfuegbar, aber zu teuer)",
+                    "name": "Ueber Budget (verfuegbar, aber ueber Limit)",
                     "value": _truncate_lines(over_lines),
                     "inline": False,
                 }
@@ -255,7 +307,7 @@ class DiscordNotifier:
                 "value": (
                     _truncate_lines(error_lines)
                     if error_lines
-                    else "Keine (alle Shops sauber erreichbar)"
+                    else "Keine (alle Websites sauber erreichbar)"
                 ),
                 "inline": False,
             }
@@ -268,8 +320,8 @@ class DiscordNotifier:
             "fields": fields,
             "footer": {
                 "text": (
-                    f"Takt: alle {self.config.check_interval_seconds}s | "
-                    f"Stand: {summary.checked_at}"
+                    f"Automatischer Takt: alle {interval_min} Min. | "
+                    f"Dieser Kanal ist stumm geschaltet"
                 )
             },
         }

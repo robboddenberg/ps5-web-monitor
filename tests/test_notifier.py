@@ -216,13 +216,16 @@ def test_separate_hit_and_status_webhooks_with_errors_and_test_command(tmp_path:
     hit_req_url, hit_body = sent[0]
     status_req_url, status_body = sent[1]
     assert hit_req_url.startswith(HIT_WEBHOOK)
-    assert hit_body.get("content") == "@everyone"
+    assert hit_body.get("content", "").startswith("@everyone ")
+    assert "https://www.alternate.de/ps5" in hit_body.get("content", "")
     assert "flags" not in hit_body
-    assert "HIT GEFUNDEN" in hit_body["embeds"][0]["title"]
+    assert "JETZT KAUFEN" in hit_body["embeds"][0]["title"]
+    assert "HIER DIREKT ZUM SHOP" in hit_body["embeds"][0]["description"]
 
     assert status_req_url.startswith(STATUS_WEBHOOK)
     assert status_body.get("flags") == 4096
     status_fields = {f["name"]: f["value"] for f in status_body["embeds"][0]["fields"]}
+    assert "Aktuelle Treffer (Direktlinks)" in status_fields
     assert "Aktive Preislimits" in status_fields
     assert "Refurb" in status_fields["Aktive Preislimits"]
     assert "MediaMarkt" in status_fields["Website-Fehler & Blockierungen"]
@@ -283,8 +286,8 @@ def test_hit_embed_with_mention_and_dry_run(tmp_path: Path):
             live = await notifier.notify_cycle(_hit_summary(1), dry_run=False)
             assert live["hits_sent"] == 1
             assert len(calls) == 2
-            assert calls[0]["content"] == "@everyone"
-            assert "HIT GEFUNDEN" in calls[0]["embeds"][0]["title"]
+            assert calls[0]["content"].startswith("@everyone ")
+            assert "JETZT KAUFEN" in calls[0]["embeds"][0]["title"]
             assert calls[1]["flags"] == 4096
 
     asyncio.run(_run())
