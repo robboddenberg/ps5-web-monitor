@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import logging
 from datetime import datetime, timezone
 from typing import Any
 
 import httpx
 
-from ps5_monitor.config import MonitorConfig, format_cents_eur, redact_webhook_url
+from ps5_monitor.config import (
+    MonitorConfig,
+    format_cents_eur,
+    redact_telegram_token,
+    redact_webhook_url,
+)
 from ps5_monitor.models import CheckResult, CycleSummary, StockStatus
 from ps5_monitor.storage import MonitorStateStorage
 
@@ -344,12 +350,69 @@ class DiscordNotifier:
             return await client.patch(url, json=payload)
         return await client.post(url, json=payload)
 
+    def _build_telegram_hit_text(self, res: CheckResult) -> str:
+        price_str = format_cents_eur(res.price_cents)
+        limit_str = (
+            format_cents_eur(res.max_price_cents)
+            if res.max_price_cents is not None
+            else "kein Limit"
+        )
+        checked_pretty = _format_german_timestamp(res.checked_at)
+        shop_esc = html_lib.escape(res.target.shop)
+        name_esc = html_lib.escape(res.target.name)
+        model_esc = html_lib.escape(_model_label(res.target.model))
+        avail_esc = html_lib.escape(res.raw_availability or "Verfuegbar")
+        url_esc = html_lib.escape(res.target.url, quote=True)
+        return (
+            f"<b>PS5 HIT GEFUNDEN: {shop_esc} ({price_str})</b>\n\n"
+            f"<b>Modell:</b> {name_esc} ({model_esc})\n"
+            f"<b>Preis:</b> {price_str} (Limit: {limit_str})\n"
+            f"<b>Status:</b> {avail_esc}\n\n"
+            f'<b>&gt;&gt;&gt; <a href="{url_esc}">HIER DIREKT ZUM SHOP ({shop_esc})</a> &lt;&lt;&lt;</b>\n'
+            f"{url_esc}\n\n"
+            f"Tipp: Direkt einloggen, mit PayPal oder Kreditkarte zahlen und kurz pruefen, "
+            f"dass {shop_esc} selbst der Verkaeufer ist.\n"
+            f"<i>Gefunden am {checked_pretty}</i>"
+        )
+
+    async def _send_telegram_message(
+        self,
+        client: httpx.AsyncClient,
+        chat_id: str,
+        html_text: str,
+    ) -> tuple[bool, str]:
+        token = self.config.telegram_bot_token
+        url = f"https://api.telegram.org/bot{token}/sendMessage"
+        payload = {
+            "chat_id": chat_id,
+            "text": html_text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": False,
+        }
+        try:
+            resp = await client.post(url, json=payload)
+            if 200 <= resp.status_code < 300:
+                return True, f"OK (Chat {chat_id})"
+            return (
+                False,
+                f"Telegram HTTP {resp.status_code} (Bot {redact_telegram_token(token)}, Chat {chat_id})",
+            )
+        except httpx.HTTPError as exc:
+            return (
+                False,
+                f"Telegram Netzwerkfehler {type(exc).__name__} (Bot {redact_telegram_token(token)}, Chat {chat_id})",
+            )
+
     async def send_test_message(self) -> tuple[bool, str]:
-        """Sendet getrennte Testnachrichten an Status- (stumm) und Alarm-Webhook (laut)."""
+        """Sendet getrennte Testnachrichten an Discord (Status/Alarm) und optional Telegram."""
         status_hook = self.config.effective_status_webhook
         hit_hook = self.config.effective_hit_webhook
-        if not status_hook and not hit_hook:
-            return False, "Keine gueltige Discord-Webhook-URL in .env hinterlegt."
+        has_tg = self.config.has_telegram
+        if not status_hook and not hit_hook and not has_tg:
+            return (
+                False,
+                "Keine gueltige Discord-Webhook-URL und kein Telegram-Bot konfiguriert.",
+            )
 
         async def _send_one(
             client: httpx.AsyncClient,
@@ -401,32 +464,46 @@ class DiscordNotifier:
                     _COLOR_TEST,
                     silent=False,
                 )
-                return ok, f"Testnachricht: {info}"
-
-            if status_hook:
-                ok, info = await _send_one(
-                    client,
-                    status_hook,
-                    "PS5 Monitor Test (Status-Kanal, stumm)",
-                    "Dieser Kanal erhaelt alle Durchlaeufe und Website-Fehler ohne Push-Ton.",
-                    _COLOR_NO_HIT,
-                    silent=True,
-                )
                 all_ok = all_ok and ok
-                results.append(f"Status-Kanal: {info}")
+                results.append(f"Discord: {info}")
+            else:
+                if status_hook:
+                    ok, info = await _send_one(
+                        client,
+                        status_hook,
+                        "PS5 Monitor Test (Status-Kanal, stumm)",
+                        "Dieser Kanal erhaelt alle Durchlaeufe und Website-Fehler ohne Push-Ton.",
+                        _COLOR_NO_HIT,
+                        silent=True,
+                    )
+                    all_ok = all_ok and ok
+                    results.append(f"Status-Kanal: {info}")
 
-            if hit_hook:
-                ok, info = await _send_one(
-                    client,
-                    hit_hook,
-                    "PS5 Monitor Test (Alarm-Kanal, laut)",
-                    "Dieser Kanal klingelt sofort laut, sobald eine PS5 im Preislimit verfuegbar ist.",
-                    _COLOR_HIT,
-                    silent=False,
-                    content=self.config.discord_hit_mention,
+                if hit_hook:
+                    ok, info = await _send_one(
+                        client,
+                        hit_hook,
+                        "PS5 Monitor Test (Alarm-Kanal, laut)",
+                        "Dieser Kanal klingelt sofort laut, sobald eine PS5 im Preislimit verfuegbar ist.",
+                        _COLOR_HIT,
+                        silent=False,
+                        content=self.config.discord_hit_mention,
+                    )
+                    all_ok = all_ok and ok
+                    results.append(f"Alarm-Kanal: {info}")
+
+            if has_tg:
+                tg_text = (
+                    "<b>PS5 Monitor Test erfolgreich</b>\n"
+                    "Dein Telegram-Alarm ist verbunden! Du bekommst hier nur dann eine Nachricht, "
+                    "wenn wirklich eine PS5 in deinem Preislimit bestellbar ist."
                 )
-                all_ok = all_ok and ok
-                results.append(f"Alarm-Kanal: {info}")
+                for chat_id in self.config.telegram_chat_ids:
+                    ok, info = await self._send_telegram_message(
+                        client, chat_id, tg_text
+                    )
+                    all_ok = all_ok and ok
+                    results.append(f"Telegram: {info}")
 
             return all_ok, " | ".join(results)
 
@@ -441,10 +518,11 @@ class DiscordNotifier:
     async def notify_cycle(
         self, summary: CycleSummary, dry_run: bool = False
     ) -> dict[str, Any]:
-        """Versendet laute Hit-Alarme und aktualisiert den stillen Status-Kanal."""
+        """Versendet laute Hit-Alarme (Discord + Telegram) und aktualisiert den Status-Kanal."""
         if dry_run:
             return {
                 "hits_sent": 0,
+                "telegram_hits_sent": 0,
                 "no_hit_action": "skipped_dry_run",
                 "status_action": "skipped_dry_run",
                 "errors": [],
@@ -452,9 +530,11 @@ class DiscordNotifier:
 
         hit_hook = self.config.effective_hit_webhook
         status_hook = self.config.effective_status_webhook
-        if not hit_hook and not status_hook:
+        has_tg = self.config.has_telegram
+        if not hit_hook and not status_hook and not has_tg:
             return {
                 "hits_sent": 0,
+                "telegram_hits_sent": 0,
                 "no_hit_action": "skipped_no_webhook",
                 "status_action": "skipped_no_webhook",
                 "errors": [],
@@ -479,11 +559,13 @@ class DiscordNotifier:
         summary: CycleSummary,
         now: datetime,
         errors: list[str],
-    ) -> int:
-        if not summary.hits or not hit_hook:
-            return 0
+    ) -> tuple[int, int]:
+        has_tg = self.config.has_telegram
+        if not summary.hits or (not hit_hook and not has_tg):
+            return 0, 0
 
-        hits_sent = 0
+        discord_hits_sent = 0
+        telegram_hits_sent = 0
         for hit in summary.hits:
             if not self.storage.should_alert_hit(
                 hit.target.id,
@@ -492,21 +574,43 @@ class DiscordNotifier:
                 now=now,
             ):
                 continue
-            payload = self._build_hit_payload(hit)
-            try:
-                resp = await self._post_json(client, f"{hit_hook}?wait=true", payload)
-                if 200 <= resp.status_code < 300:
-                    hits_sent += 1
-                    self.storage.mark_hit_alerted(hit, now=now)
-                else:
-                    errors.append(
-                        f"Hit-Alarm fehlgeschlagen HTTP {resp.status_code} ({redact_webhook_url(hit_hook)})"
+
+            delivered_any = False
+
+            if hit_hook:
+                payload = self._build_hit_payload(hit)
+                try:
+                    resp = await self._post_json(
+                        client, f"{hit_hook}?wait=true", payload
                     )
-            except httpx.HTTPError as exc:
-                errors.append(
-                    f"Hit-Alarm Netzwerkfehler {type(exc).__name__} ({redact_webhook_url(hit_hook)})"
-                )
-        return hits_sent
+                    if 200 <= resp.status_code < 300:
+                        discord_hits_sent += 1
+                        delivered_any = True
+                    else:
+                        errors.append(
+                            f"Hit-Alarm fehlgeschlagen HTTP {resp.status_code} ({redact_webhook_url(hit_hook)})"
+                        )
+                except httpx.HTTPError as exc:
+                    errors.append(
+                        f"Hit-Alarm Netzwerkfehler {type(exc).__name__} ({redact_webhook_url(hit_hook)})"
+                    )
+
+            if has_tg:
+                tg_text = self._build_telegram_hit_text(hit)
+                for chat_id in self.config.telegram_chat_ids:
+                    ok, info = await self._send_telegram_message(
+                        client, chat_id, tg_text
+                    )
+                    if ok:
+                        telegram_hits_sent += 1
+                        delivered_any = True
+                    else:
+                        errors.append(info)
+
+            if delivered_any:
+                self.storage.mark_hit_alerted(hit, now=now)
+
+        return discord_hits_sent, telegram_hits_sent
 
     async def _send_status_update(
         self,
@@ -627,13 +731,16 @@ class DiscordNotifier:
         now = datetime.now(timezone.utc)
         errors: list[str] = []
 
-        hits_sent = await self._send_hit_alerts(client, hit_hook, summary, now, errors)
+        hits_sent, telegram_hits_sent = await self._send_hit_alerts(
+            client, hit_hook, summary, now, errors
+        )
         status_action = await self._send_status_update(
             client, status_hook, summary, now, errors
         )
 
         return {
             "hits_sent": hits_sent,
+            "telegram_hits_sent": telegram_hits_sent,
             "no_hit_action": status_action,
             "status_action": status_action,
             "errors": errors,

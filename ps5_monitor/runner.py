@@ -82,9 +82,12 @@ def format_cycle_report(summary: CycleSummary, discord_info: dict | None = None)
     if discord_info is not None:
         action = discord_info.get("no_hit_action", "none")
         hits_sent = discord_info.get("hits_sent", 0)
-        lines.append(f"Discord: hits_gesendet={hits_sent} | status_aktion={action}")
+        tg_sent = discord_info.get("telegram_hits_sent", 0)
+        lines.append(
+            f"Benachrichtigung: discord_hits={hits_sent} | telegram_hits={tg_sent} | status_aktion={action}"
+        )
         for err in discord_info.get("errors", []):
-            lines.append(f"  [Discord-Hinweis] {err}")
+            lines.append(f"  [Benachrichtigungs-Hinweis] {err}")
 
     return "\n".join(lines)
 
@@ -135,12 +138,18 @@ async def run_loop(
         if config.effective_hit_webhook
         else "nicht konfiguriert"
     )
+    telegram_info = (
+        f"aktiv ({len(config.telegram_chat_ids)} Chat(s))"
+        if config.has_telegram
+        else "nicht konfiguriert"
+    )
     print(
         f"PS5 Monitor gestartet: {len(targets)} aktive Produktseiten | "
         f"Intervall={config.check_interval_seconds}s | "
         f"Status-Modus={config.no_hit_discord_mode} | "
         f"Status-Webhook={webhook_status} | "
-        f"Alarm-Webhook={webhook_hit}"
+        f"Alarm-Webhook={webhook_hit} | "
+        f"Telegram={telegram_info}"
     )
 
     if not targets:
@@ -185,8 +194,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--test-discord",
+        "--test-alerts",
+        dest="test_discord",
         action="store_true",
-        help="Sendet eine Testnachricht an den konfigurierten Discord-Webhook.",
+        help="Sendet eine Testnachricht an Discord und optional Telegram.",
     )
     parser.add_argument(
         "--interval",
@@ -219,6 +230,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             discord_webhook_url=config.discord_webhook_url,
             discord_hit_webhook_url=config.discord_hit_webhook_url,
             discord_status_webhook_url=config.discord_status_webhook_url,
+            telegram_bot_token=config.telegram_bot_token,
+            telegram_chat_ids=config.telegram_chat_ids,
             check_interval_seconds=max(10, args.interval),
             domain_min_delay_seconds=config.domain_min_delay_seconds,
             request_timeout_seconds=config.request_timeout_seconds,

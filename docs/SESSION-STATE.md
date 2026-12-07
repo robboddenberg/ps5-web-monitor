@@ -1,7 +1,7 @@
 # Session-State (`web-monitor`)
 
-**Letztes Update:** 2026-12-07 02:23 (CET)
-**Aktueller Status:** Phase 2 (GitHub Actions 5-Minuten-Takt, Dual-Webhook-Trennung, Certified Refurbished, Website-Fehlerliste, Discord-Vorlagen & oeffentliches Repo) abgeschlossen.
+**Letztes Update:** 2026-12-07 03:01 (CET)
+**Aktueller Status:** Phase 2 abgeschlossen + Telegram-Bot-Hit-Alarme (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) ergaenzt.
 
 ## Was gebaut wurde
 - **24 Shop-Targets ueber 9 deutsche Haendler** in `shops.json`: MediaMarkt, Saturn, Alternate, Coolblue, PlayStation Direct DE (inklusive 3 Sony Certified Refurbished Konsolen), Voelkner, Euronics, Coolshop und SpieleGrotte.

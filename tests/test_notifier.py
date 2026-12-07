@@ -8,7 +8,11 @@ from pathlib import Path
 
 import httpx
 
-from ps5_monitor.config import MonitorConfig, redact_webhook_url
+from ps5_monitor.config import (
+    MonitorConfig,
+    redact_telegram_token,
+    redact_webhook_url,
+)
 from ps5_monitor.models import CheckResult, CycleSummary, ShopTarget, StockStatus
 from ps5_monitor.notifier import DiscordNotifier
 from ps5_monitor.storage import MonitorStateStorage
@@ -322,3 +326,48 @@ def test_always_heartbeat_and_console_only_modes(tmp_path: Path):
     asyncio.run(_run())
     assert len(calls) == 3
     assert all(body.get("flags") == 4096 for body in calls)
+
+
+def test_telegram_token_redaction():
+    redacted = redact_telegram_token("123456789:AAFakeSecretTokenXYZ")
+    assert "AAFakeSecretTokenXYZ" not in redacted
+    assert redacted == "123456789:***"
+
+
+def test_telegram_only_sends_real_hits_and_supports_multiple_chats(tmp_path: Path):
+    tg_calls: list[tuple[str, dict]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        tg_calls.append((str(request.url), json.loads(request.content.decode("utf-8"))))
+        return httpx.Response(200, json={"ok": True})
+
+    async def _run():
+        cfg = MonitorConfig(
+            discord_webhook_url="",
+            discord_hit_webhook_url="",
+            discord_status_webhook_url="",
+            telegram_bot_token="123456789:AAFakeToken12345",
+            telegram_chat_ids=("111111", "222222"),
+            state_path=tmp_path / "state.json",
+        )
+        storage = MonitorStateStorage(cfg.state_path)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            notifier = DiscordNotifier(cfg, storage, client=client)
+
+            no_hit = await notifier.notify_cycle(_no_hit_summary(1), dry_run=False)
+            assert no_hit["telegram_hits_sent"] == 0
+            assert len(tg_calls) == 0
+
+            hit = await notifier.notify_cycle(_hit_summary(2), dry_run=False)
+            assert hit["telegram_hits_sent"] == 2
+            assert len(tg_calls) == 2
+
+            ok, msg = await notifier.send_test_message()
+            assert ok is True
+            assert "Telegram" in msg
+
+    asyncio.run(_run())
+    assert tg_calls[0][1]["chat_id"] == "111111"
+    assert tg_calls[1][1]["chat_id"] == "222222"
+    assert "HIER DIREKT ZUM SHOP" in tg_calls[0][1]["text"]
+    assert "https://www.mediamarkt.de/ps5" in tg_calls[0][1]["text"]

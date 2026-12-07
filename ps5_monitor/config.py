@@ -90,8 +90,22 @@ def redact_webhook_url(url: str) -> str:
     return "***"
 
 
+def redact_telegram_token(token: str) -> str:
+    """Schwaerzt ein Telegram-Bot-Token fuer Logs und Fehlermeldungen."""
+    if not token:
+        return ""
+    if ":" in token:
+        bot_id = token.split(":", 1)[0]
+        return f"{bot_id}:***"
+    return "***"
+
+
 def _is_usable_webhook(url: str) -> bool:
     return bool(url) and "DEINE_ID" not in url and "DEIN_TOKEN" not in url
+
+
+def _is_usable_telegram_token(token: str) -> bool:
+    return bool(token) and "DEIN_BOT_TOKEN" not in token and ":" in token
 
 
 @dataclass(frozen=True)
@@ -101,6 +115,8 @@ class MonitorConfig:
     discord_webhook_url: str = ""
     discord_hit_webhook_url: str = ""
     discord_status_webhook_url: str = ""
+    telegram_bot_token: str = ""
+    telegram_chat_ids: tuple[str, ...] = ()
     check_interval_seconds: int = 300
     domain_min_delay_seconds: float = 5.0
     request_timeout_seconds: float = 15.0
@@ -131,6 +147,13 @@ class MonitorConfig:
         if _is_usable_webhook(self.discord_webhook_url):
             return self.discord_webhook_url
         return ""
+
+    @property
+    def has_telegram(self) -> bool:
+        """Prueft ob Telegram-Bot-Token und mindestens eine Chat-ID gueltig gesetzt sind."""
+        return _is_usable_telegram_token(self.telegram_bot_token) and bool(
+            self.telegram_chat_ids
+        )
 
     def max_price_for_model(self, model: str) -> int | None:
         """Liefert das aktive Cent-Preislimit fuer ein Modell oder None wenn deaktiviert."""
@@ -250,10 +273,19 @@ def load_config(
         state_path if state_path is not None else Path("data/monitor_state.json")
     )
 
+    telegram_ids_raw = get_val("TELEGRAM_CHAT_ID", "").strip()
+    telegram_chat_ids = tuple(
+        cid.strip()
+        for cid in telegram_ids_raw.split(",")
+        if cid.strip() and "DEINE_CHAT_ID" not in cid
+    )
+
     config = MonitorConfig(
         discord_webhook_url=get_val("DISCORD_WEBHOOK_URL", "").strip(),
         discord_hit_webhook_url=get_val("DISCORD_HIT_WEBHOOK_URL", "").strip(),
         discord_status_webhook_url=get_val("DISCORD_STATUS_WEBHOOK_URL", "").strip(),
+        telegram_bot_token=get_val("TELEGRAM_BOT_TOKEN", "").strip(),
+        telegram_chat_ids=telegram_chat_ids,
         check_interval_seconds=_parse_int(
             get_val("CHECK_INTERVAL_SECONDS", "300"), default=300, minimum=10
         ),
