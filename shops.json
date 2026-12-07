@@ -1,0 +1,332 @@
+[
+  {
+    "id": "mm_slim_disc",
+    "shop": "MediaMarkt",
+    "domain": "mediamarkt.de",
+    "name": "PS5 Slim (mit Laufwerk)",
+    "model": "slim_disc",
+    "url": "https://www.mediamarkt.de/de/product/_sony-playstationr5-slim-d-chassis-2907071.html",
+    "parser": "jsonld",
+    "product_id_hint": "2907071",
+    "enabled": true
+  },
+  {
+    "id": "mm_slim_digital",
+    "shop": "MediaMarkt",
+    "domain": "mediamarkt.de",
+    "name": "PS5 Slim Digital Edition",
+    "model": "slim_digital",
+    "url": "https://www.mediamarkt.de/de/product/_sony-playstationr5-digital-edition-slim-825-gb-3012188.html",
+    "parser": "jsonld",
+    "product_id_hint": "3012188",
+    "enabled": true
+  },
+  {
+    "id": "mm_pro",
+    "shop": "MediaMarkt",
+    "domain": "mediamarkt.de",
+    "name": "PS5 Pro (2 TB)",
+    "model": "pro",
+    "url": "https://www.mediamarkt.de/de/product/_sony-playstationr5-pro-2-tb-konsole-3018022.html",
+    "parser": "jsonld",
+    "product_id_hint": "3018022",
+    "enabled": true
+  },
+  {
+    "id": "sat_slim_digital",
+    "shop": "Saturn",
+    "domain": "saturn.de",
+    "name": "PS5 Slim Digital Edition",
+    "model": "slim_digital",
+    "url": "https://www.saturn.de/de/product/_sony-playstationr5-digital-edition-slim-825-gb-3012188.html",
+    "parser": "jsonld",
+    "product_id_hint": "3012188",
+    "enabled": true
+  },
+  {
+    "id": "sat_pro",
+    "shop": "Saturn",
+    "domain": "saturn.de",
+    "name": "PS5 Pro (2 TB)",
+    "model": "pro",
+    "url": "https://www.saturn.de/de/product/_sony-playstationr5-pro-2-tb-konsole-3018022.html",
+    "parser": "jsonld",
+    "product_id_hint": "3018022",
+    "enabled": true
+  },
+  {
+    "id": "alt_slim_disc",
+    "shop": "Alternate",
+    "domain": "alternate.de",
+    "name": "PS5 Slim (mit Laufwerk)",
+    "model": "slim_disc",
+    "url": "https://www.alternate.de/Sony-Interactive-Entertainment/PlayStation-5-Slim-E-Chassis-Spielkonsole/html/product/100155463",
+    "parser": "jsonld",
+    "product_id_hint": "100155463",
+    "enabled": true
+  },
+  {
+    "id": "alt_slim_digital",
+    "shop": "Alternate",
+    "domain": "alternate.de",
+    "name": "PS5 Slim Digital Edition",
+    "model": "slim_digital",
+    "url": "https://www.alternate.de/Sony-Interactive-Entertainment/PlayStation-5-Slim-Digital-Edition-E-Chassis-Spielkonsole/html/product/100155464",
+    "parser": "jsonld",
+    "product_id_hint": "100155464",
+    "enabled": true
+  },
+  {
+    "id": "alt_pro",
+    "shop": "Alternate",
+    "domain": "alternate.de",
+    "name": "PS5 Pro (2 TB)",
+    "model": "pro",
+    "url": "https://www.alternate.de/Sony-Interactive-Entertainment/PlayStation-5-Pro-2-TB-E-Chassis-Spielkonsole/html/product/100160951",
+    "parser": "jsonld",
+    "product_id_hint": "100160951",
+    "enabled": true
+  },
+  {
+    "id": "cb_slim_disc",
+    "shop": "Coolblue",
+    "domain": "coolblue.de",
+    "name": "PS5 Slim (mit Laufwerk)",
+    "model": "slim_disc",
+    "url": "https://www.coolblue.de/produkt/941835/playstation-5-slim-mit-laufwerk.html",
+    "parser": "jsonld",
+    "product_id_hint": "941835",
+    "enabled": true
+  },
+  {
+    "id": "cb_slim_digital",
+    "shop": "Coolblue",
+    "domain": "coolblue.de",
+    "name": "PS5 Slim Digital Edition",
+    "model": "slim_digital",
+    "url": "https://www.coolblue.de/produkt/941836/playstation-5-slim-digital-edition.html",
+    "parser": "jsonld",
+    "product_id_hint": "941836",
+    "enabled": true
+  },
+  {
+    "id": "cb_slim_astro_bundle",
+    "shop": "Coolblue",
+    "domain": "coolblue.de",
+    "name": "PS5 Slim + Astro Bot Bundle",
+    "model": "bundle",
+    "url": "https://www.coolblue.de/produkt/977468/playstation-5-slim-disc-edition-astro-bot.html",
+    "parser": "jsonld",
+    "product_id_hint": "977468",
+    "enabled": true
+  },
+  {
+    "id": "cb_pro",
+    "shop": "Coolblue",
+    "domain": "coolblue.de",
+    "name": "PS5 Pro Digital Edition",
+    "model": "pro",
+    "url": "https://www.coolblue.de/en/product/954519/playstation-5-pro-digital-edition.html",
+    "parser": "jsonld",
+    "product_id_hint": "954519",
+    "enabled": true
+  },
+  {
+    "id": "psd_pro",
+    "shop": "PlayStation Direct",
+    "domain": "direct.playstation.com",
+    "name": "PS5 Pro (2 TB)",
+    "model": "pro",
+    "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-pro-console-2-tb",
+    "parser": "jsonld",
+    "product_id_hint": "playstation5-pro",
+    "enabled": true
+  },
+  {
+    "id": "psd_slim_disc",
+    "shop": "PlayStation Direct",
+    "domain": "direct.playstation.com",
+    "name": "PS5 Slim (mit Laufwerk)",
+    "model": "slim_disc",
+    "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-console-model-group-slim",
+    "parser": "jsonld",
+    "out_of_stock_keywords": [
+      "ausverkauft",
+      "outofstock",
+      "derzeit nicht vorrätig",
+      "derzeit nicht verfügbar"
+    ],
+    "in_stock_keywords": [
+      "in den einkaufswagen",
+      "add to cart",
+      "instock"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "psd_slim_digital",
+    "shop": "PlayStation Direct",
+    "domain": "direct.playstation.com",
+    "name": "PS5 Slim Digital Edition",
+    "model": "slim_digital",
+    "url": "https://direct.playstation.com/de-de/buy-consoles/playstation5-digital-edition-console-model-group-slim",
+    "parser": "jsonld",
+    "out_of_stock_keywords": [
+      "ausverkauft",
+      "outofstock",
+      "derzeit nicht vorrätig",
+      "derzeit nicht verfügbar"
+    ],
+    "in_stock_keywords": [
+      "in den einkaufswagen",
+      "add to cart",
+      "instock"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "voelkner_slim_disc_bundle",
+    "shop": "Voelkner",
+    "domain": "voelkner.de",
+    "name": "PS5 Slim (mit Laufwerk) + 2 Controller",
+    "model": "bundle",
+    "url": "https://www.voelkner.de/products/9521560/Sony-PlayStation-5-Konsole-Slim-Standard-Edition-1.02-TB-Weiss-Schwarz-inkl.-2-Controller.html",
+    "parser": "jsonld",
+    "product_id_hint": "9521560",
+    "enabled": true
+  },
+  {
+    "id": "voelkner_slim_825",
+    "shop": "Voelkner",
+    "domain": "voelkner.de",
+    "name": "PS5 Konsole 825 GB",
+    "model": "slim_digital",
+    "url": "https://www.voelkner.de/products/12890783/Sony-Playstation-5-Konsole-825-GB-Weiss-Schwarz.html",
+    "parser": "jsonld",
+    "product_id_hint": "12890783",
+    "enabled": true
+  },
+  {
+    "id": "euronics_slim_disc",
+    "shop": "Euronics",
+    "domain": "euronics.de",
+    "name": "PS5 Slim (mit Laufwerk)",
+    "model": "slim_disc",
+    "url": "https://www.euronics.de/spiele-und-konsolen-film-und-musik/playstation-5/spielekonsole/playstation-5-slim-mit-laufwerk-4065465234182",
+    "parser": "jsonld",
+    "product_id_hint": "4065465234182",
+    "out_of_stock_keywords": [
+      "derzeit nicht zur verfügung",
+      "derzeit nicht verfügbar",
+      "derzeit nicht online verfügbar",
+      "ausverkauft",
+      "nicht lieferbar"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "euronics_pro",
+    "shop": "Euronics",
+    "domain": "euronics.de",
+    "name": "PS5 Pro Konsole",
+    "model": "pro",
+    "url": "https://www.euronics.de/spiele-und-konsolen-film-und-musik/playstation-5/spielekonsole/playstation-5-pro-konsole-4065465245393",
+    "parser": "jsonld",
+    "product_id_hint": "4065465245393",
+    "enabled": true
+  },
+  {
+    "id": "coolshop_30th_bundle",
+    "shop": "Coolshop",
+    "domain": "coolshop.de",
+    "name": "PS5 Slim Digital 30th Anniversary Bundle",
+    "model": "bundle",
+    "url": "https://www.coolshop.de/produkt/sony-playstation-5-digital-edition-30th-anniversary-limited-edition-bundle-slim/23NY9F/",
+    "parser": "jsonld",
+    "product_id_hint": "23NY9F",
+    "enabled": true
+  },
+  {
+    "id": "spielegrotte_pro",
+    "shop": "SpieleGrotte",
+    "domain": "spielegrotte.de",
+    "name": "PS5 Pro Digital",
+    "model": "pro",
+    "url": "https://spielegrotte.de/index.php?kat=100100&anr=353",
+    "parser": "html",
+    "out_of_stock_keywords": [
+      "nicht mehr verfügbar",
+      "ausverkauft",
+      "nicht lieferbar"
+    ],
+    "in_stock_keywords": [
+      "sofort lieferbar",
+      "auf lager",
+      "in den warenkorb"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "psd_refurb_slim_disc",
+    "shop": "PlayStation Direct",
+    "domain": "direct.playstation.com",
+    "name": "PS5 Slim (mit Laufwerk, Certified Refurbished)",
+    "model": "refurbished",
+    "url": "https://direct.playstation.com/de-de/buy-consoles/certified-refurbished-playstation5-console-model-group-slim",
+    "parser": "jsonld",
+    "out_of_stock_keywords": [
+      "ausverkauft",
+      "outofstock",
+      "derzeit nicht vorrätig",
+      "derzeit nicht verfügbar"
+    ],
+    "in_stock_keywords": [
+      "in den einkaufswagen",
+      "add to cart",
+      "instock"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "psd_refurb_slim_digital",
+    "shop": "PlayStation Direct",
+    "domain": "direct.playstation.com",
+    "name": "PS5 Slim Digital (Certified Refurbished)",
+    "model": "refurbished",
+    "url": "https://direct.playstation.com/de-de/buy-consoles/certified-refurbished-playstation5-digital-edition-console-model-group-slim",
+    "parser": "jsonld",
+    "out_of_stock_keywords": [
+      "ausverkauft",
+      "outofstock",
+      "derzeit nicht vorrätig",
+      "derzeit nicht verfügbar"
+    ],
+    "in_stock_keywords": [
+      "in den einkaufswagen",
+      "add to cart",
+      "instock"
+    ],
+    "enabled": true
+  },
+  {
+    "id": "psd_refurb_pro",
+    "shop": "PlayStation Direct",
+    "domain": "playstation.com",
+    "name": "PS5 Pro (Certified Refurbished)",
+    "model": "refurbished",
+    "url": "https://www.playstation.com/de-de/ps5/certified-refurbished-playstation-5-pro-console/",
+    "parser": "jsonld",
+    "out_of_stock_keywords": [
+      "ausverkauft",
+      "outofstock",
+      "derzeit nicht vorrätig",
+      "derzeit nicht verfügbar"
+    ],
+    "in_stock_keywords": [
+      "in den einkaufswagen",
+      "add to cart",
+      "instock"
+    ],
+    "enabled": true
+  }
+]
